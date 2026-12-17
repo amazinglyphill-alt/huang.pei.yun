@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃佩勻 HUANG PEI-YUN | Artist Portfolio & CV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Base aesthetic tokens */
+        :root {
+            --bg-main: #0b0b0b;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --text-muted: #666666;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Subtle ambient gallery radial glow */
+        .ambient-glow {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 68% 48%, rgba(45, 45, 48, 0.35) 0%, rgba(11, 11, 11, 0.96) 65%, #0b0b0b 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Subtle film grain overlay for contemporary gallery depth */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+            background-size: 24px 24px;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Floating artwork cards on the right free-drag canvas */
+        .floating-artwork {
+            position: absolute;
+            cursor: grab;
+            touch-action: none;
+            will-change: transform;
+            transition: filter 0.35s ease, opacity 0.4s ease;
+        }
+
+        .floating-artwork.is-dragging {
+            cursor: grabbing;
+            filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.85));
+        }
+
+        .floating-artwork img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            pointer-events: none;
+            border-radius: 6px;
+            filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.72));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .artwork-caption {
+            margin-top: 10px;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            color: rgba(255, 255, 255, 0.65);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .floating-artwork:hover .artwork-caption,
+        .floating-artwork.is-dragging .artwork-caption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Navigation link hover animation */
+        .nav-item {
+            position: relative;
+            display: inline-block;
+            color: #9a9a9a;
+            transition: color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 0;
+            height: 1px;
+            background-color: #ffffff;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+
+        .nav-item:hover::after,
+        .nav-item.active::after {
+            width: 100%;
+        }
+
+        /* Sub-page slide-over panel */
+        .subpage-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 6, 6, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 900;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+        }
+
+        .subpage-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .subpage-panel {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 1120px;
+            height: 100%;
+            background: rgba(12, 12, 12, 0.96);
+            border-left: 1px solid rgba(255, 255, 255, 0.09);
+            transform: translate3d(40px, 0, 0);
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .subpage-overlay.is-open .subpage-panel {
+            transform: translate3d(0, 0, 0);
+            opacity: 1;
+        }
+
+        /* Custom subtle scrollbar inside sub-pages */
+        .subpage-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+        .subpage-panel::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .subpage-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 9999px;
+        }
+
+        /* High-performance horizontal slider (GPU translate3d) */
+        .slider-viewport {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .slider-viewport.is-dragging {
+            cursor: grabbing;
+        }
+
+        .slider-track {
+            display: flex;
+            gap: 24px;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            padding: 12px 0 28px 0;
+        }
+
+        .slider-card {
+            flex: 0 0 auto;
+            width: min(76vw, 390px);
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slider-card:hover {
+            border-color: rgba(255, 255, 255, 0.28);
+            transform: translateY(-4px);
+        }
+
+        .slider-img-box {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            background: #0d0d0d;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slider-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slider-card:hover .slider-img-box img {
+            transform: scale(1.03);
+        }
+
+        /* Category tab active state */
+        .category-tab {
+            color: #777777;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .category-tab:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .category-tab.active {
+            color: #0b0b0b;
+            background-color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        /* Portrait editorial treatment */
+        .artist-portrait {
+            filter: grayscale(38%) contrast(1.05) brightness(0.94);
+            transition: filter 0.6s ease;
+        }
+        .artist-portrait:hover {
+            filter: grayscale(0%) contrast(1.03) brightness(1);
+        }
+
+        /* Responsive adjustments for mobile */
+        @media (max-width: 768px) {
+            .slider-card {
+                width: min(82vw, 310px);
+            }
+            .slider-track {
+                gap: 16px;
+            }
+            .subpage-panel {
+                border-left: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#0b0b0b] text-white antialiased">
+
+    <!-- Ambient lighting & texture -->
+    <div class="ambient-glow"></div>
+    <div class="grain-overlay"></div>
+
+    <!-- Main Fullscreen Gallery Container -->
+    <div class="relative w-full h-full flex flex-col md:flex-row z-10 overflow-hidden">
+
+        <!-- Left Fixed Sidebar Navigation (matching artist's hand-drawn layout) -->
+        <aside class="relative md:fixed md:top-0 md:left-0 w-full md:w-[320px] lg:w-[360px] md:h-full px-6 py-6 md:px-10 md:py-14 flex flex-col justify-between z-40 pointer-events-auto bg-gradient-to-b md:bg-gradient-to-r from-[#0b0b0b]/95 via-[#0b0b0b]/85 to-transparent">
+            <div class="flex flex-col space-y-6 md:space-y-9">
+                <!-- Artist Name (Resets to Home) -->
+                <div>
+                    <button id="homeBtn" class="text-left group focus:outline-none">
+                        <h1 class="text-2xl md:text-3xl font-light tracking-[0.28em] text-white group-hover:opacity-80 transition-opacity">
+                            黃佩勻
+                        </h1>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu matching the sketch -->
+                <nav class="flex flex-row md:flex-col flex-wrap gap-x-5 gap-y-3 md:gap-y-5 text-sm md:text-[15px] font-light tracking-[0.12em]">
+                    <button class="nav-item" data-page="cv">Huang Pei-Yun / CV</button>
+                    <button class="nav-item" data-page="bio">bio</button>
+                    <button class="nav-item" data-page="statement">statement</button>
+                    <button class="nav-item" data-page="works">works</button>
+                    <button class="nav-item" data-page="contact">contact information</button>
+                </nav>
+            </div>
+
+            <!-- Subtle Bottom Hint & Reset Layout Button -->
+            <div class="hidden md:flex flex-col gap-3 pt-8">
+                <p class="text-[11px] leading-relaxed text-[#666666] tracking-[0.08em] border-l border-white/15 pl-3">
+                    提示：按住並拖曳右側的作品，感受自由無重力的滑動與擺放。
+                </p>
+                <button id="resetLayoutBtn" class="self-start ml-3 text-[11px] tracking-[0.15em] uppercase text-[#777777] hover:text-white transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-white">
+                    Reset Layout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Free-Drag Interactive Gallery Canvas -->
+        <main id="canvasArea" class="relative flex-1 w-full h-full overflow-hidden z-20">
+            <!-- Artworks injected dynamically via JS with exact filenames & fallback placeholders -->
+        </main>
+
+        <!-- Mobile Bottom Hint Bar -->
+        <div class="md:hidden fixed bottom-3 left-4 right-4 flex items-center justify-between px-4 py-2 rounded-full bg-[#141414]/85 backdrop-blur-md border border-white/10 z-30 pointer-events-auto">
+            <span class="text-[10px] text-[#888888] tracking-wider">拖曳作品自由擺放</span>
+            <button id="resetLayoutMobileBtn" class="text-[10px] uppercase tracking-widest text-white/80 hover:text-white">Reset</button>
+        </div>
+    </div>
+
+    <!-- Sub-Page Slide-Over Modal Overlay -->
+    <div id="subpageOverlay" class="subpage-overlay" aria-hidden="true">
+        <div class="subpage-panel p-6 sm:p-10 md:p-14" id="subpagePanel" role="dialog" aria-modal="true">
+            <!-- Close Button -->
+            <div class="sticky top-0 z-30 flex items-center justify-between pb-6 mb-8 border-b border-white/10 bg-[#0c0c0c]/90 backdrop-blur-md">
+                <span id="subpageTitle" class="text-xs uppercase tracking-[0.25em] text-[#888888]">Section</span>
+                <button id="closeSubpageBtn" aria-label="Close" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/50 hover:bg-white/5 transition-all">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Dynamic Sub-Page Content Container -->
+            <div id="subpageContent" class="min-h-[60vh]"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification for Copy Feedback (No alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-white text-[#0b0b0b] text-xs tracking-[0.15em] opacity-0 pointer-events-none transition-all duration-300 z-[1000]">
+        Copied
+    </div>
+
+    <script>
+        /* =========================================================
+         * 1. DATA REPOSITORY (Exact Filenames & Artist Text)
+         * ========================================================= */
+        const HOME_ARTWORKS = [
+            { file: '1000035667.jpg', title: '花卉立體雕塑', width: 220, top: 14, left: 40, rot: 0 },
+            { file: '1000039915.jpg', title: 'Mermaid Burger (黑底)', width: 205, top: 18, left: 60, rot: 0 },
+            { file: '1000033662.jpg', title: '序列靜物與空間對話', width: 290, top: 24, left: 77, rot: 0 },
+            { file: '1000039912.jpg', title: 'Mermaid Burger (白底)', width: 195, top: 53, left: 39, rot: 0},
+            { file: '1000035400.jpg', title: '水墨人物創作', width: 215, top: 50, left: 63, rot: 0 }
+        ];
+
+        const WORKS_CATEGORIES = {
+            'fashion': {
+                label: 'fashion painting',
+                subtitle: '人物、服裝線條與當代時裝氣質探索',
+                items: [
+                    { file: '1000043708.jpg', title: 'Fashion Portrait I', note: '鉛筆與線條肖像' },
+                    { file: '1000043074.jpg', title: 'Runway Walk', note: '黑白速寫動態' },
+                    { file: '1000035400.jpg', title: 'Ink Figure', note: '水墨人物張力' },
+                    { file: '1000035204.jpg', title: 'Blonde Study', note: '水彩人物肖像' },
+                    { file: '1000036093.jpg', title: 'Ensemble', note: '群像時裝水彩' },
+                    { file: '1000034200.jpg', title: 'Floral Silhouette', note: '碎花洋裝與水彩暈染' },
+                    { file: '1000034163.jpg', title: 'Dior Trio', note: '三人禮服色鉛筆速寫' },
+                    { file: '1000033349.jpg', title: "CHANEL N°5 L'EAU", note: '靜物香水瓶水彩' }
+                ]
+            },
+            'void': {
+                label: 'Diving in the void',
+                subtitle: '秩序與失控、幾何陣列與極簡肌理實驗',
+                items: [
+                    { file: '1000015818.jpg', title: 'Looping White', note: '白色厚塗連續環狀肌理' },
+                    { file: '1000019138.jpg', title: 'Vertical Intervals', note: '藍灰層次與直條幾何' },
+                    { file: '1000019136.jpg', title: 'Grid in Ochre I', note: '灰黃底色與黑色矩陣' },
+                    { file: '1000019135.jpg', title: 'Grid in Ochre II', note: '深灰底色與白色矩陣' },
+                    { file: '1000013199.jpg', title: 'Quiet Trace', note: '灰褐低調暈染底紋' },
+                    { file: '1000012784.jpg', title: 'Resonance Marks', note: '灰白刮痕與環狀筆觸' },
+                    { file: '1000012783.jpg', title: 'Umber Silence', note: '深紅褐隱約色塊肌理' },
+                    { file: '1000011228.jpg', title: 'Oblique Structure', note: '黑色斜向網格切割' },
+                    { file: '1000020757.jpg', title: 'Mist Matrix', note: '藍灰霧感與白色陣列' },
+                    { file: '1000014996.jpg', title: 'Intersecting Stones', note: '石頭與紙板空間切割裝置' }
+                ]
+            },
+            'micro': {
+                label: 'Drifting Time in the Micro',
+                subtitle: '微距地貌、有機肌理與時間流逝的感知殘響',
+                items: [
+                    { file: '1000043098.jpg', title: 'Rust & Drift', note: '粗顆粒肌理與刮痕' },
+                    { file: '1000043095.jpg', title: 'Organic Currents', note: '墨黑與淡色交錯流動' },
+                    { file: '1000043093.jpg', title: 'Petal Close-up', note: '灰褐花卉局部筆觸' },
+                    { file: '1000043090.jpg', title: 'Three Relief Flowers', note: '立體浮雕花卉與枝幹' },
+                    { file: '1000038618.jpg', title: 'Warm Strata', note: '抽象大色塊交疊' },
+                    { file: '1000026027.jpg', title: 'Micro Topography', note: '紫藍灰調立體細密紋理' },
+                    { file: '1000043082.jpg', title: 'Stillness Study', note: '黑白靜物攝影' },
+                    { file: '1000033663.jpg', title: 'Triptych Echo', note: '三聯幅裂紋肌理繪畫' }
+                ]
+            }
+        };
+
+        /* =========================================================
+         * 2. STYLISH PLACEHOLDER GENERATOR (SVG Data URI fallback)
+         * ========================================================= */
+        function createPlaceholderSVG(filename, title) {
+            const safeTitle = String(title || '').replace(/[<>&'"]/g, '');
+            const safeFile = String(filename || '').replace(/[<>&'"]/g, '');
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1b1b1d"/>
+                            <stop offset="100%" stop-color="#0e0e10"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="500" fill="url(#g)"/>
+                    <rect x="18" y="18" width="364" height="464" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+                    <circle cx="200" cy="210" r="28" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                    <line x1="160" y1="210" x2="240" y2="210" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+                    <text x="200" y="275" text-anchor="middle" fill="#e5e5e5" font-family="Inter, sans-serif" font-size="14" letter-spacing="2">${safeTitle}</text>
+                    <text x="200" y="302" text-anchor="middle" fill="#777777" font-family="monospace" font-size="11" letter-spacing="1">${safeFile}</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function attachFallback(img, file, title) {
+            img.onerror = function() {
+                this.onerror = null;
+                this.src = createPlaceholderSVG(file, title);
+            };
+        }
+
+        /* =========================================================
+         * 3. HOME FREE-DRAG GALLERY WITH MOMENTUM PHYSICS
+         * ========================================================= */
+        const canvasArea = document.getElementById('canvasArea');
+        let highestZ = 10;
+        let activeDraggables = [];
+
+        function buildFloatingGallery() {
+            canvasArea.innerHTML = '';
+            activeDraggables = [];
+            highestZ = 10;
+            const isMobile = window.innerWidth < 768;
+
+            HOME_ARTWORKS.forEach((art, idx) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'floating-artwork';
+                wrapper.style.zIndex = (10 + idx).toString();
+
+                // Position responsive layout
+                if (isMobile) {
+                    const mobilePositions = [
+                        { top: '6%', left: '6%', w: 150 },
+                        { top: '12%', left: '52%', w: 145 },
+                        { top: '38%', left: '20%', w: 200 },
+                        { top: '58%', left: '6%', w: 140 },
+                        { top: '62%', left: '52%', w: 150 }
+                    ];
+                    const pos = mobilePositions[idx] || { top: '20%', left: '20%', w: 150 };
+                    wrapper.style.top = pos.top;
+                    wrapper.style.left = pos.left;
+                    wrapper.style.width = `${pos.w}px`;
+                } else {
+                    wrapper.style.top = `${art.top}vh`;
+                    wrapper.style.left = `${art.left}vw`;
+                    wrapper.style.width = `${art.width}px`;
+                }
+
+                const img = document.createElement('img');
+                img.src = art.file;
+                img.alt = art.title;
+                img.draggable = false;
+                attachFallback(img, art.file, art.title);
+
+                const caption = document.createElement('div');
+                caption.className = 'artwork-caption';
+                caption.textContent = art.title;
+
+                wrapper.appendChild(img);
+                wrapper.appendChild(caption);
+                canvasArea.appendChild(wrapper);
+
+                // Physics state for this artwork
+                const state = {
+                    el: wrapper,
+                    x: 0,
+                    y: 0,
+                    vx: 0,
+                    vy: 0,
+                    rot: art.rot,
+                    isDragging: false,
+                    startX: 0,
+                    startY: 0,
+                    lastX: 0,
+                    lastY: 0,
+                    lastTime: 0,
+                    rafId: null
+                };
+
+                const applyTransform = (scale = 1) => {
+                    wrapper.style.transform = `translate3d(${state.x}px, ${state.y}px, 0) rotate(${state.rot}deg) scale(${scale})`;
+                };
+
+                applyTransform(1);
+
+                const stopAnimation = () => {
+                    if (state.rafId) {
+                        cancelAnimationFrame(state.rafId);
+                        state.rafId = null;
+                    }
+                };
+
+                wrapper.addEventListener('pointerdown', (e) => {
+                    state.isDragging = true;
+                    wrapper.classList.add('is-dragging');
+                    wrapper.style.zIndex = (++highestZ).toString();
+                    stopAnimation();
+
+                    try {
+                        wrapper.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    state.startX = e.clientX - state.x;
+                    state.startY = e.clientY - state.y;
+                    state.lastX = e.clientX;
+                    state.lastY = e.clientY;
+                    state.lastTime = performance.now();
+                    state.vx = 0;
+                    state.vy = 0;
+                    applyTransform(1.03);
+                    e.stopPropagation();
+                });
+
+                wrapper.addEventListener('pointermove', (e) => {
+                    if (!state.isDragging) return;
+                    state.x = e.clientX - state.startX;
+                    state.y = e.clientY - state.startY;
+                    applyTransform(1.03);
+
+                    const now = performance.now();
+                    const dt = now - state.lastTime;
+                    if (dt > 0) {
+                        // Velocity scaled for natural flick feel
+                        state.vx = ((e.clientX - state.lastX) / dt) * 16;
+                        state.vy = ((e.clientY - state.lastY) / dt) * 16;
+                        state.lastX = e.clientX;
+                        state.lastY = e.clientY;
+                        state.lastTime = now;
+                    }
+                });
+
+                const endDrag = (e) => {
+                    if (!state.isDragging) return;
+                    state.isDragging = false;
+                    wrapper.classList.remove('is-dragging');
+                    try {
+                        wrapper.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    // Smooth momentum deceleration loop
+                    const friction = 0.92;
+                    const step = () => {
+                        state.vx *= friction;
+                        state.vy *= friction;
+                        state.x += state.vx;
+                        state.y += state.vy;
+                        applyTransform(1);
+
+                        if (Math.abs(state.vx) > 0.15 || Math.abs(state.vy) > 0.15) {
+                            state.rafId = requestAnimationFrame(step);
+                        } else {
+                            state.rafId = null;
+                        }
+                    };
+                    state.rafId = requestAnimationFrame(step);
+                };
+
+                wrapper.addEventListener('pointerup', endDrag);
+                wrapper.addEventListener('pointercancel', endDrag);
+
+                activeDraggables.push(state);
+            });
+        }
+
+        function resetGalleryLayout() {
+            activeDraggables.forEach((s) => {
+                if (s.rafId) cancelAnimationFrame(s.rafId);
+                s.x = 0;
+                s.y = 0;
+                s.vx = 0;
+                s.vy = 0;
+                s.el.style.transition = 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)';
+                s.el.style.transform = `translate3d(0px, 0px, 0) rotate(${s.rot}deg) scale(1)`;
+                setTimeout(() => {
+                    s.el.style.transition = 'filter 0.35s ease, opacity 0.4s ease';
+                }, 660);
+            });
+        }
+
+        document.getElementById('resetLayoutBtn').addEventListener('click', resetGalleryLayout);
+        document.getElementById('resetLayoutMobileBtn').addEventListener('click', resetGalleryLayout);
+
+        /* =========================================================
+         * 4. HIGH-PERFORMANCE HORIZONTAL SLIDER (Works Sub-page)
+         *    Native Pointer Events + rAF Momentum + translate3d()
+         * ========================================================= */
+        class MomentumSlider {
+            constructor(viewportEl, trackEl, prevBtn, nextBtn) {
+                this.viewport = viewportEl;
+                this.track = trackEl;
+                this.prevBtn = prevBtn;
+                this.nextBtn = nextBtn;
+
+                this.currentX = 0;
+                this.targetX = 0;
+                this.velocity = 0;
+                this.isDragging = false;
+                this.startX = 0;
+                this.lastX = 0;
+                this.lastTime = 0;
+                this.rafId = null;
+                this.mode = 'idle'; // 'drag', 'momentum', 'spring'
+
+                this.bindEvents();
+                this.updateBounds();
+            }
+
+            getMinX() {
+                const viewportW = this.viewport.clientWidth;
+                const trackW = this.track.scrollWidth;
+                return Math.min(0, viewportW - trackW);
+            }
+
+            clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            updateBounds() {
+                const minX = this.getMinX();
+                this.currentX = this.clamp(this.currentX, minX, 0);
+                this.render();
+            }
+
+            render() {
+                this.track.style.transform = `translate3d(${this.currentX.toFixed(2)}px, 0, 0)`;
+            }
+
+            stopLoop() {
+                if (this.rafId) {
+                    cancelAnimationFrame(this.rafId);
+                    this.rafId = null;
+                }
+            }
+
+            startMomentum() {
+                this.stopLoop();
+                this.mode = 'momentum';
+                const friction = 0.93;
+
+                const tick = () => {
+                    const minX = this.getMinX();
+                    this.currentX += this.velocity;
+                    this.velocity *= friction;
+
+                    // Soft elastic boundary resistance
+                    if (this.currentX > 0) {
+                        this.currentX += (0 - this.currentX) * 0.2;
+                        this.velocity *= 0.65;
+                    } else if (this.currentX < minX) {
+                        this.currentX += (minX - this.currentX) * 0.2;
+                        this.velocity *= 0.65;
+                    }
+
+                    this.render();
+
+                    const outOfBounds = this.currentX > 0.5 || this.currentX < minX - 0.5;
+                    if (Math.abs(this.velocity) > 0.2 || outOfBounds) {
+                        this.rafId = requestAnimationFrame(tick);
+                    } else {
+                        this.currentX = this.clamp(this.currentX, minX, 0);
+                        this.render();
+                        this.mode = 'idle';
+                        this.rafId = null;
+                    }
+                };
+                this.rafId = requestAnimationFrame(tick);
+            }
+
+            slideTo(destX) {
+                this.stopLoop();
+                this.mode = 'spring';
+                const minX = this.getMinX();
+                this.targetX = this.clamp(destX, minX, 0);
+
+                const tick = () => {
+                    const diff = this.targetX - this.currentX;
+                    this.currentX += diff * 0.14;
+                    this.render();
+
+                    if (Math.abs(diff) > 0.4) {
+                        this.rafId = requestAnimationFrame(tick);
+                    } else {
+                        this.currentX = this.targetX;
+                        this.render();
+                        this.mode = 'idle';
+                        this.rafId = null;
+                    }
+                };
+                this.rafId = requestAnimationFrame(tick);
+            }
+
+            stepByCard(dir) {
+                const firstCard = this.track.querySelector('.slider-card');
+                const cardW = firstCard ? firstCard.offsetWidth + 24 : 360;
+                this.slideTo(this.currentX - dir * cardW);
+            }
+
+            bindEvents() {
+                this.onPointerDown = (e) => {
+                    if (e.button !== 0 && e.pointerType === 'mouse') return;
+                    this.isDragging = true;
+                    this.viewport.classList.add('is-dragging');
+                    this.stopLoop();
+                    try {
+                        this.viewport.setPointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    this.startX = e.clientX - this.currentX;
+                    this.lastX = e.clientX;
+                    this.lastTime = performance.now();
+                    this.velocity = 0;
+                };
+
+                this.onPointerMove = (e) => {
+                    if (!this.isDragging) return;
+                    const minX = this.getMinX();
+                    let nextX = e.clientX - this.startX;
+
+                    // Rubber-band resistance at edges
+                    if (nextX > 0) {
+                        nextX = nextX * 0.35;
+                    } else if (nextX < minX) {
+                        nextX = minX + (nextX - minX) * 0.35;
+                    }
+
+                    this.currentX = nextX;
+                    this.render();
+
+                    const now = performance.now();
+                    const dt = now - this.lastTime;
+                    if (dt > 0) {
+                        this.velocity = ((e.clientX - this.lastX) / dt) * 16;
+                        this.lastX = e.clientX;
+                        this.lastTime = now;
+                    }
+                };
+
+                this.onPointerUp = (e) => {
+                    if (!this.isDragging) return;
+                    this.isDragging = false;
+                    this.viewport.classList.remove('is-dragging');
+                    try {
+                        this.viewport.releasePointerCapture(e.pointerId);
+                    } catch (_) {}
+
+                    this.startMomentum();
+                };
+
+                this.onWheel = (e) => {
+                    // Support horizontal trackpad scrolling cleanly
+                    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                        e.preventDefault();
+                        this.stopLoop();
+                        const minX = this.getMinX();
+                        this.currentX = this.clamp(this.currentX - e.deltaX, minX, 0);
+                        this.render();
+                    }
+                };
+
+                this.viewport.addEventListener('pointerdown', this.onPointerDown);
+                this.viewport.addEventListener('pointermove', this.onPointerMove);
+                this.viewport.addEventListener('pointerup', this.onPointerUp);
+                this.viewport.addEventListener('pointercancel', this.onPointerUp);
+                this.viewport.addEventListener('wheel', this.onWheel, { passive: false });
+
+                if (this.prevBtn) {
+                    this.prevBtn.addEventListener('click', () => this.stepByCard(-1));
+                }
+                if (this.nextBtn) {
+                    this.nextBtn.addEventListener('click', () => this.stepByCard(1));
+                }
+
+                this.onResize = () => this.updateBounds();
+                window.addEventListener('resize', this.onResize);
+            }
+
+            destroy() {
+                this.stopLoop();
+                window.removeEventListener('resize', this.onResize);
+            }
+        }
+
+        /* =========================================================
+         * 5. SUB-PAGE RENDERING & NAVIGATION
+         * ========================================================= */
+        const overlay = document.getElementById('subpageOverlay');
+        const subpageTitle = document.getElementById('subpageTitle');
+        const subpageContent = document.getElementById('subpageContent');
+        const closeSubpageBtn = document.getElementById('closeSubpageBtn');
+        const navItems = document.querySelectorAll('.nav-item');
+        const toast = document.getElementById('toast');
+
+        let currentSlider = null;
+        let currentPage = null;
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        function copyText(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製：${text}`);
+            } catch (_) {}
+            document.body.removeChild(temp);
+        }
+
+        function openSubpage(pageKey) {
+            if (currentSlider) {
+                currentSlider.destroy();
+                currentSlider = null;
+            }
+            currentPage = pageKey;
+
+            navItems.forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.page === pageKey);
+            });
+
+            if (pageKey === 'cv') {
+                subpageTitle.textContent = 'Huang Pei-Yun / CV';
+                subpageContent.innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                        <div class="lg:col-span-5">
+                            <div class="rounded-lg overflow-hidden border border-white/10 bg-[#141414]">
+                                <img id="artistPortraitImg" src="1000027605.jpg" alt="黃佩勻 Huang Pei-Yun" class="w-full h-auto object-cover artist-portrait">
+                            </div>
+                            <p class="mt-4 text-[11px] tracking-[0.2em] uppercase text-[#666666]">
+                                b. 1998, Taiwan — Kaohsiung &amp; Pingtung
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-10 text-[#cccccc]">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-light tracking-[0.2em] text-white">黃佩勻 HUANG PEI YUN</h2>
+                                <p class="mt-3 text-sm font-light leading-relaxed text-[#999999]">
+                                    1998 年生於台灣<br>現居／創作於高雄與屏東
+                                </p>
+                            </div>
+
+                            <section class="space-y-4">
+                                <h3 class="text-xs uppercase tracking-[0.25em] text-[#777777] border-b border-white/10 pb-2">學歷 Education</h3>
+                                <ul class="space-y-3 text-sm font-light">
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2025 – 現在</span>
+                                        <span class="text-white/90">國立高雄師範大學 美術學系研究所</span>
+                                    </li>
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2021 – 2025</span>
+                                        <span class="text-white/90">東海大學 美術學系</span>
+                                    </li>
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2016 – 2022</span>
+                                        <span class="text-white/90">國立屏東大學 數學系</span>
+                                    </li>
+                                </ul>
+                            </section>
+
+                            <section class="space-y-4">
+                                <h3 class="text-xs uppercase tracking-[0.25em] text-[#777777] border-b border-white/10 pb-2">個展 Solo Exhibitions</h3>
+                                <ul class="space-y-3 text-sm font-light">
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2025</span>
+                                        <span class="text-white/90">Diving In the void 辛藝術 台中 台灣</span>
+                                    </li>
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2025</span>
+                                        <span class="text-white/90">Empty Space 東海大學 芳華廳 台中 台灣</span>
+                                    </li>
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2024</span>
+                                        <span class="text-white/90">Vision Party 東海大學 A+ 台中 台灣</span>
+                                    </li>
+                                </ul>
+                            </section>
+
+                            <section class="space-y-4">
+                                <h3 class="text-xs uppercase tracking-[0.25em] text-[#777777] border-b border-white/10 pb-2">聯展與藝博會 Group Exhibitions &amp; Art Fairs</h3>
+                                <ul class="space-y-3 text-sm font-light">
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2026</span>
+                                        <span class="text-white/90">高雄藝術博覽會 Art Kaohsiung 大苑藝術 高雄 台灣</span>
+                                    </li>
+                                    <li class="flex flex-col sm:flex-row sm:gap-6">
+                                        <span class="text-[#777777] w-32 shrink-0">2025</span>
+                                        <span class="text-white/90">Enter(a)message 港區藝術中心 台中 台灣</span>
+                                    </li>
+                                </ul>
+                            </section>
+                        </div>
+                    </div>
+                `;
+                attachFallback(document.getElementById('artistPortraitImg'), '1000027605.jpg', '黃佩勻 Portrait');
+            }
+
+            if (pageKey === 'bio') {
+                subpageTitle.textContent = 'Artist Bio';
+                subpageContent.innerHTML = `
+                    <div class="max-w-3xl space-y-14">
+                        <div>
+                            <h2 class="text-xs uppercase tracking-[0.25em] text-[#777777] mb-5">中文版</h2>
+                            <p class="text-base sm:text-lg font-light leading-[2] text-white/90 tracking-[0.04em]">
+                                黃佩勻（1998年生於台灣），現就讀於國立高雄師範大學美術學系研究所，畢業於東海大學美術學系與國立屏東大學數學系。跨領域的學術訓練讓她的創作在理性結構與感性直覺之間自由擺盪。她主要以平面繪畫與複合媒材為創作核心，專注於探索表面肌理、線性節奏與材料的流動性。
+                            </p>
+                        </div>
+                        <div class="h-px bg-white/10"></div>
+                        <div>
+                            <h2 class="text-xs uppercase tracking-[0.25em] text-[#777777] mb-5">English</h2>
+                            <p class="text-base sm:text-lg font-light leading-[1.9] text-[#bbbbbb] tracking-[0.02em]">
+                                Huang Pei-Yun (b. 1998, Taiwan) is a visual artist currently pursuing her MFA in Fine Arts at National Kaohsiung Normal University. She holds a BFA in Fine Arts from Tunghai University and a BS in Mathematics from National Pingtung University. Her interdisciplinary background enables her practice to oscillate between rational structure and intuitive expression. Working primarily in painting and mixed media, she investigates surface texture, linear rhythm, and the fluidity of materials.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (pageKey === 'statement') {
+                subpageTitle.textContent = 'Artist Statement';
+                subpageContent.innerHTML = `
+                    <div class="max-w-3xl space-y-14">
+                        <div class="space-y-6">
+                            <h2 class="text-xs uppercase tracking-[0.25em] text-[#777777]">中文版 創作論述</h2>
+                            <p class="text-sm sm:text-base font-light leading-[2] text-white/90 tracking-[0.04em]">
+                                我的創作始於對「秩序」與「失控」之間張力的觀察。數學的學習經驗讓我習慣在混沌中尋找結構與規律，而繪畫則成為我打破這些規律、釋放身體直覺與情感的出口。
+                            </p>
+                            <p class="text-sm sm:text-base font-light leading-[2] text-white/90 tracking-[0.04em]">
+                                我將畫布視為一場感官與時間的對話場域，並經常從音樂的節奏、舞台空間的配置，以及日常中細微的物理變化汲取靈感。在實踐中，我著迷於媒材本身的質地與不可預測性——無論是堆疊出如浮雕般的厚重肌理、讓顏料與水份自由滲透暈染，還是在克制的極簡色調中，以重複且具爆發力的線條與點綴破壞平靜。
+                            </p>
+                            <p class="text-sm sm:text-base font-light leading-[2] text-white/90 tracking-[0.04em]">
+                                從具象的人物輪廓到純粹的抽象場域，我的作品試圖捕捉那些轉瞬即逝的「頻率」與「殘響」。在構築與瓦解之間，畫面成為一種視覺化的情緒容器，邀請觀者不只是用眼睛「觀看」，而是去感知材質的溫度、筆觸的速度，以及留白之中隱隱震動的生命力。
+                            </p>
+                        </div>
+
+                        <div class="h-px bg-white/10"></div>
+
+                        <div class="space-y-6">
+                            <h2 class="text-xs uppercase tracking-[0.25em] text-[#777777]">English</h2>
+                            <p class="text-sm sm:text-base font-light leading-[1.9] text-[#bbbbbb]">
+                                My practice begins with an observation of the tension between order and chaos. My background in mathematics trained me to seek structure and logic within complexity, while painting serves as an outlet to disrupt those very systems—allowing bodily intuition and raw emotion to take over.
+                            </p>
+                            <p class="text-sm sm:text-base font-light leading-[1.9] text-[#bbbbbb]">
+                                I treat the canvas as a site where sensory perception and time intersect, drawing inspiration from the rhythm of music, theatrical space, and subtle physical shifts in everyday life. In the studio, I am drawn to the materiality and unpredictability of mediums—whether building relief-like textures, allowing pigments to bleed and settle organically, or puncturing a quiet, minimalist surface with spontaneous, rhythmic lines and marks.
+                            </p>
+                            <p class="text-sm sm:text-base font-light leading-[1.9] text-[#bbbbbb]">
+                                Moving between figurative forms and pure abstraction, my work seeks to capture fleeting frequencies and visual echoes. Caught in the act of construction and dissolution, each piece becomes a vessel for emotion—inviting viewers not merely to look, but to sense the weight of the surface, the velocity of the brushstroke, and the quiet pulse vibrating within the empty space.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (pageKey === 'works') {
+                subpageTitle.textContent = 'Works';
+                renderWorksView('fashion');
+            }
+
+            if (pageKey === 'contact') {
+                subpageTitle.textContent = 'Contact Information';
+                subpageContent.innerHTML = `
+                    <div class="max-w-2xl py-8 space-y-12">
+                        <h2 class="text-2xl sm:text-3xl font-light tracking-[0.18em] text-white">聯絡資訊</h2>
+
+                        <div class="space-y-8">
+                            <div class="group border-b border-white/10 pb-6">
+                                <p class="text-[11px] uppercase tracking-[0.25em] text-[#666666] mb-2">Email</p>
+                                <div class="flex flex-wrap items-center justify-between gap-4">
+                                    <a href="mailto:ribonucleic1014@gmail.com" class="text-lg sm:text-2xl font-light text-white hover:text-[#cccccc] transition-colors tracking-wide">
+                                        ribonucleic1014@gmail.com
+                                    </a>
+                                    <button onclick="copyText('ribonucleic1014@gmail.com')" class="text-[11px] uppercase tracking-[0.2em] text-[#777777] hover:text-white border border-white/15 px-3 py-1.5 rounded-full transition-colors">Copy</button>
+                                </div>
+                            </div>
+
+                            <div class="group border-b border-white/10 pb-6">
+                                <p class="text-[11px] uppercase tracking-[0.25em] text-[#666666] mb-2">Instagram</p>
+                                <div class="flex flex-wrap items-center justify-between gap-4">
+                                    <a href="https://instagram.com/amber_pp1998" target="_blank" rel="noopener noreferrer" class="text-lg sm:text-2xl font-light text-white hover:text-[#cccccc] transition-colors tracking-wide">
+                                        @amber_pp1998
+                                    </a>
+                                    <button onclick="copyText('@amber_pp1998')" class="text-[11px] uppercase tracking-[0.2em] text-[#777777] hover:text-white border border-white/15 px-3 py-1.5 rounded-full transition-colors">Copy</button>
+                                </div>
+                            </div>
+
+                            <div class="group border-b border-white/10 pb-6">
+                                <p class="text-[11px] uppercase tracking-[0.25em] text-[#666666] mb-2">Tel</p>
+                                <div class="flex flex-wrap items-center justify-between gap-4">
+                                    <a href="tel:0921687310" class="text-lg sm:text-2xl font-light text-white hover:text-[#cccccc] transition-colors tracking-wide">
+                                        0921-687-310
+                                    </a>
+                                    <button onclick="copyText('0921-687-310')" class="text-[11px] uppercase tracking-[0.2em] text-[#777777] hover:text-white border border-white/15 px-3 py-1.5 rounded-full transition-colors">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+        }
+
+        function renderWorksView(catKey) {
+            if (currentSlider) {
+                currentSlider.destroy();
+                currentSlider = null;
+            }
+            const data = WORKS_CATEGORIES[catKey];
+
+            subpageContent.innerHTML = `
+                <div class="space-y-8">
+                    <!-- Category Tabs -->
+                    <div class="flex flex-wrap gap-3">
+                        ${Object.entries(WORKS_CATEGORIES).map(([key, cat]) => `
+                            <button data-cat="${key}" class="category-tab ${key === catKey ? 'active' : ''} px-5 py-2.5 rounded-full text-xs sm:text-sm font-light tracking-[0.12em]">
+                                ${cat.label}
+                                <span class="ml-1.5 opacity-60 text-[11px]">(${cat.items.length})</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Series Header & Controls -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-light tracking-[0.14em] text-white">${data.label}</h2>
+                            <p class="text-xs sm:text-sm text-[#888888] mt-1 tracking-wide">${data.subtitle}</p>
+                        </div>
+                        <div class="flex items-center gap-3 self-start sm:self-auto">
+                            <button id="sliderPrevBtn" aria-label="Previous" class="w-11 h-11 rounded-full border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/50 hover:bg-white/5 transition-all active:scale-95">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <button id="sliderNextBtn" aria-label="Next" class="w-11 h-11 rounded-full border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/50 hover:bg-white/5 transition-all active:scale-95">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- High-Performance Horizontal Momentum Slider -->
+                    <div id="sliderViewport" class="slider-viewport">
+                        <div id="sliderTrack" class="slider-track">
+                            ${data.items.map((item, i) => `
+                                <article class="slider-card">
+                                    <div class="slider-img-box">
+                                        <img src="${item.file}" alt="${item.title}" data-file="${item.file}" data-title="${item.title}" draggable="false" class="work-slide-img">
+                                    </div>
+                                    <div class="p-5 flex flex-col gap-1">
+                                        <div class="flex items-center justify-between">
+                                            <h3 class="text-sm font-normal tracking-[0.08em] text-white">${item.title}</h3>
+                                            <span class="text-[10px] font-mono text-[#666666]">${String(i + 1).padStart(2, '0')}</span>
+                                        </div>
+                                        <p class="text-xs text-[#777777] tracking-wide">${item.note}</p>
+                                    </div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] text-[#555555] tracking-[0.12em]">
+                        左右拖曳、觸控滑動、觸控板橫向捲動，或使用鍵盤方向鍵 ← / → 瀏覽作品。
+                    </p>
+                </div>
+            `;
+
+            // Bind SVG placeholders for missing local files
+            subpageContent.querySelectorAll('.work-slide-img').forEach((img) => {
+                attachFallback(img, img.dataset.file, img.dataset.title);
+            });
+
+            // Bind category switchers
+            subpageContent.querySelectorAll('.category-tab').forEach((tab) => {
+                tab.addEventListener('click', () => renderWorksView(tab.dataset.cat));
+            });
+
+            // Initialize GPU-accelerated momentum slider
+            currentSlider = new MomentumSlider(
+                document.getElementById('sliderViewport'),
+                document.getElementById('sliderTrack'),
+                document.getElementById('sliderPrevBtn'),
+                document.getElementById('sliderNextBtn')
+            );
+        }
+
+        function closeSubpage() {
+            overlay.classList.remove('is-open');
+            overlay.setAttribute('aria-hidden', 'true');
+            currentPage = null;
+            navItems.forEach((btn) => btn.classList.remove('active'));
+            if (currentSlider) {
+                currentSlider.destroy();
+                currentSlider = null;
+            }
+        }
+
+        navItems.forEach((btn) => {
+            btn.addEventListener('click', () => openSubpage(btn.dataset.page));
+        });
+
+        document.getElementById('homeBtn').addEventListener('click', () => {
+            closeSubpage();
+            resetGalleryLayout();
+        });
+
+        closeSubpageBtn.addEventListener('click', closeSubpage);
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeSubpage();
+        });
+
+        // Keyboard support: ESC closes sub-page, ArrowLeft / ArrowRight drives Works slider
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('is-open')) {
+                closeSubpage();
+            } else if (currentPage === 'works' && currentSlider) {
+                if (e.key === 'ArrowRight') {
+                    currentSlider.stepByCard(1);
+                } else if (e.key === 'ArrowLeft') {
+                    currentSlider.stepByCard(-1);
+                }
+            }
+        });
+
+        // Re-layout home gallery gently on orientation change / resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (!overlay.classList.contains('is-open')) {
+                    buildFloatingGallery();
+                }
+            }, 250);
+        });
+
+        window.addEventListener('load', () => {
+            buildFloatingGallery();
+        });
+    </script>
+</body>
+</html>
